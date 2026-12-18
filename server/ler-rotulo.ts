@@ -5,6 +5,12 @@ import { json } from './resposta.js';
 export const TAMANHO_MAXIMO = 2 * 1024 * 1024; // da data URL inteira
 const PREFIXO = 'data:image/jpeg;base64,';
 
+/** Lê um limite inteiro e positivo; qualquer outro valor volta ao padrão (nunca desliga o limite). */
+export function limite(valor: string | undefined, padrao: number): number {
+  const n = Number(valor);
+  return valor && Number.isInteger(n) && n > 0 ? n : padrao;
+}
+
 type Dependencias = { criarCliente?: CriarCliente; fetch?: typeof fetch };
 
 /** POST /api/ler-rotulo { imagem: dataURL JPEG } -> { itens: ItemLido[] } */
@@ -25,10 +31,14 @@ export async function tratarLeitura(pedido: Request, env: Env, deps: Dependencia
   const base64 = imagem.slice(PREFIXO.length);
   if (!/^[A-Za-z0-9+/]+=*$/.test(base64)) return json(415, { motivo: 'formato' });
 
+  if (!env.GEMINI_API_KEY) {
+    console.error('[ler-rotulo] GEMINI_API_KEY não configurada');
+    return json(500, { motivo: 'configuracao' });
+  }
   const { data: situacao, error } = await cliente.rpc('consumir_leitura', {
     p_user: usuario.id,
-    limite_conta: Number(env.LIMITE_DIARIO_CONTA ?? 20),
-    limite_app: Number(env.LIMITE_DIARIO_APP ?? 300),
+    limite_conta: limite(env.LIMITE_DIARIO_CONTA, 20),
+    limite_app: limite(env.LIMITE_DIARIO_APP, 300),
     quantas: 1,
   });
   if (error) {
@@ -37,7 +47,6 @@ export async function tratarLeitura(pedido: Request, env: Env, deps: Dependencia
   }
   if (situacao !== 'ok') return json(429, { motivo: situacao });
 
-  if (!env.GEMINI_API_KEY) return json(500, { motivo: 'configuracao' });
   const modelo = (env.GEMINI_MODEL || 'gemini-3.5-flash-lite').replace(/[^a-z0-9.\-]/gi, '');
   const itens = await lerComGemini(base64, env.GEMINI_API_KEY, modelo, deps.fetch);
   if (!itens) {

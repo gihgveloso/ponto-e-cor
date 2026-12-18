@@ -107,4 +107,15 @@ describe('POST /api/ler-rotulo', () => {
   it('só aceita POST', async () => {
     expect((await ler(new Request('http://app/api/ler-rotulo'))).status).toBe(405);
   });
+
+  it('variável de limite inválida volta ao padrão em vez de desligar o limite', async () => {
+    await tratarLeitura(pedido({ imagem: JPEG }), { ...env, LIMITE_DIARIO_CONTA: 'vinte', LIMITE_DIARIO_APP: '' }, { criarCliente: cliente, fetch: fetchFalso as never });
+    expect(rpc).toHaveBeenCalledWith('consumir_leitura', { p_user: 'u1', limite_conta: 20, limite_app: 300, quantas: 1 });
+  });
+
+  it('sem chave do Gemini não gasta o limite de ninguém', async () => {
+    const r = await tratarLeitura(pedido({ imagem: JPEG }), { ...env, GEMINI_API_KEY: '' }, { criarCliente: cliente, fetch: fetchFalso as never });
+    expect(r.status).toBe(500);
+    expect(rpc).not.toHaveBeenCalled();
+  });
 });
