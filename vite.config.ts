@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 
 /** Trava de segurança: o build para se alguém tentar expor um segredo com o prefixo VITE_. */
 export function checarVariaveisSecretas(env: Record<string, string | undefined>): void {
@@ -37,11 +38,38 @@ function apiLocal(env: Record<string, string>): Plugin {
   };
 }
 
+export const manifesto = {
+  name: 'Ponto e Cor',
+  short_name: 'Ponto e Cor',
+  description: 'Suas linhas de crochê, suas paletas e suas peças.',
+  lang: 'pt-BR',
+  start_url: '/',
+  display: 'standalone' as const,
+  orientation: 'portrait' as const,
+  theme_color: '#6CA24A',
+  background_color: '#FFF7E6',
+  icons: [
+    { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
+    { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
+    { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+};
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   checarVariaveisSecretas(env);
   return {
-    plugins: [react(), apiLocal(env)],
+    plugins: [
+      react(),
+      apiLocal(env),
+      VitePWA({
+        registerType: 'autoUpdate',
+        injectRegister: 'script-defer',
+        manifest: manifesto,
+        // Só guarda os arquivos do app; dados e fotos sempre vêm da internet.
+        workbox: { globPatterns: ['**/*.{js,css,html,woff2,png,svg}'], navigateFallbackDenylist: [/^\/api\//], maximumFileSizeToCacheInBytes: 3_000_000 },
+      }),
+    ],
     build: { assetsInlineLimit: 0 },
   };
 });
