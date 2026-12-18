@@ -1,6 +1,6 @@
-import { clienteServidor, usuarioDoPedido, type CriarCliente, type Env } from './auth';
-import { lerComGemini } from './gemini';
-import { json } from './resposta';
+import { clienteServidor, usuarioDoPedido, type CriarCliente, type Env } from './auth.js';
+import { lerComGemini } from './gemini.js';
+import { json } from './resposta.js';
 
 export const TAMANHO_MAXIMO = 2 * 1024 * 1024; // da data URL inteira
 const PREFIXO = 'data:image/jpeg;base64,';

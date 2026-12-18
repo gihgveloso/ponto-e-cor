@@ -1,5 +1,5 @@
-import { clienteServidor, usuarioDoPedido, type CriarCliente, type Env } from './auth';
-import { json } from './resposta';
+import { clienteServidor, usuarioDoPedido, type CriarCliente, type Env } from './auth.js';
+import { json } from './resposta.js';
 
 /** Apaga as fotos da conta e depois o usuário. As tabelas caem junto pelo "on delete cascade". */
 export async function tratarExclusao(pedido: Request, env: Env, criar?: CriarCliente): Promise<Response> {

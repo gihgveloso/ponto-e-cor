@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { tokenDoPedido } from './resposta';
+import { tokenDoPedido } from './resposta.js';
 
 export type Env = Record<string, string | undefined>;
 export type CriarCliente = (url: string, chave: string) => SupabaseClient;
