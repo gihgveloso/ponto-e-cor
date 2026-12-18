@@ -9,6 +9,7 @@ import { irPara } from './rotas';
 import { Cesta } from './cesta/Cesta';
 import { DetalheLinha } from './cesta/DetalheLinha';
 import { FormLinha } from './cesta/FormLinha';
+import { NovaLinhaFoto } from './foto/NovaLinhaFoto';
 
 export function App() {
   const rota = useRota();
@@ -30,6 +31,9 @@ export function App() {
       break;
     case 'linha':
       tela = <DetalheLinha id={rota.id} />;
+      break;
+    case 'nova-foto':
+      tela = <NovaLinhaFoto usuarioId={usuario.id} />;
       break;
     case 'nova-linha':
       tela = <FormLinha aoSalvar={() => irPara({ tela: 'cesta' })} aoCancelar={() => irPara({ tela: 'cesta' })} />;
