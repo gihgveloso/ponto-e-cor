@@ -61,3 +61,16 @@ input, select, textarea, button { font: inherit; color: inherit; }
   .botao, .chip { transition: transform .12s ease; }
   .botao:active, .chip:active { transform: scale(.97); }
 }
+
+.largura-total { width: 100%; }
+.sem-abas { padding-bottom: 0; }
+.carregando { text-align: center; color: var(--marrom-suave); padding-top: 40vh; }
+.entrada { display: flex; flex-direction: column; align-items: stretch; padding-top: 2rem; }
+.entrada-ilustracao { align-self: center; width: 220px; height: 220px; }
+.entrada-titulo { justify-content: center; font-size: 2rem; margin-top: .5rem; }
+.entrada-subtitulo { text-align: center; color: var(--marrom-suave); margin: 0 0 1.5rem; }
+.separador { text-align: center; color: var(--marrom-suave); display: flex; align-items: center; gap: .75rem; margin: 1rem 0; }
+.separador::before, .separador::after { content: ''; flex: 1; border-top: 1px solid var(--bege); }
+.entrada-links { display: flex; justify-content: space-between; flex-wrap: wrap; margin-top: .75rem; }
+.zona-perigo { margin-top: 2rem; display: flex; flex-direction: column; gap: .75rem; align-items: flex-start; }
+.detalhe-input { font-family: var(--fonte-detalhe); letter-spacing: .3em; font-size: 1.2rem; }
