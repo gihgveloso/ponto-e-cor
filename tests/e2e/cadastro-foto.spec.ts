@@ -5,10 +5,10 @@ import { PNG } from 'pngjs';
 const USUARIO = { id: '00000000-0000-0000-0000-00000000000a', email: 'ana@exemplo.com', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '2026-12-18T00:00:00Z' };
 
 function fotoVerde(): Buffer {
-  const png = new PNG({ width: 200, height: 200 });
-  for (let y = 0; y < 200; y++)
+  const png = new PNG({ width: 200, height: 300 });
+  for (let y = 0; y < 300; y++)
     for (let x = 0; x < 200; x++) {
-      const dentro = Math.hypot(x - 100, y - 100) < 60;
+      const dentro = Math.hypot(x - 100, y - 150) < 60;
       png.data.set(dentro ? [108, 162, 74, 255] : [232, 220, 192, 255], (y * 200 + x) * 4);
     }
   return PNG.sync.write(png);
@@ -51,6 +51,10 @@ test('foto, leitura, conferência, ajuste e novelo na cesta na cor ajustada', as
   await expect(page.getByRole('heading', { name: 'Confira a linha' })).toBeVisible();
   await expect(page.getByText('Cor calculada da foto')).toBeVisible();
   await expect(page.getByLabel('Nome da cor')).toHaveValue('Verde Folha');
+  // Foto em retrato: a moldura tem exatamente o tamanho da imagem desenhada, sem sobra dos lados.
+  const moldura = await page.locator('.foto-toque').boundingBox();
+  const imagem = await page.locator('.foto-toque img').boundingBox();
+  expect(Math.abs(moldura!.width - imagem!.width)).toBeLessThan(4);
   const antes = await page.locator('.cor-conferida .novelo-cor').evaluate((e) => getComputedStyle(e).backgroundColor);
 
   const brilho = page.getByLabel('Brilho');

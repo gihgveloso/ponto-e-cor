@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { T } from '../../src/textos';
@@ -89,5 +90,26 @@ describe('Conferencia', () => {
     await userEvent.click(screen.getByRole('button', { name: T.foto.descartar }));
     expect(aoDescartar).toHaveBeenCalled();
     expect(criarLinha).not.toHaveBeenCalled();
+  });
+});
+
+describe('toque na foto', () => {
+  it('converte o toque em frações da imagem desenhada e usa a cor do ponto', async () => {
+    const dominante = await import('../../src/cor/dominante');
+    const espia = vi.spyOn(dominante, 'corNoPonto').mockReturnValue('#aa3355');
+    montar(item({ corBase: null, origemCor: null }));
+    const img = screen.getByAltText(T.linha.fotoAnexada);
+    img.getBoundingClientRect = () => ({ left: 10, top: 20, width: 200, height: 300, right: 210, bottom: 320, x: 10, y: 20, toJSON() {} });
+    fireEvent.click(img, { clientX: 60, clientY: 170 });
+    expect(espia).toHaveBeenCalledWith(pixels, 0.25, 0.5);
+    expect(screen.getByText(T.foto.origemToque)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: T.geral.salvar })).toBeEnabled();
+  });
+
+  it('a foto é desenhada sem sobra lateral (sem object-fit), para o toque e a caixa baterem', () => {
+    const css = readFileSync('src/tema.css', 'utf8');
+    const regra = css.match(/\.foto-toque img \{([^}]*)\}/)?.[1] ?? '';
+    expect(regra).not.toMatch(/object-fit/);
+    expect(regra).toMatch(/width: auto/);
   });
 });
