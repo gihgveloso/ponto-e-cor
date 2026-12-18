@@ -9,7 +9,7 @@ Roteiro para fazer uma vez. Onde aparecer `SEU-PROJETO`, use o identificador do 
 
 ## 2. Criar as tabelas
 
-No SQL Editor do Supabase, cole o conteúdo de `supabase/migrations/0001_base.sql` e clique em Run. (Cada fase nova traz um arquivo novo nessa pasta, que se roda do mesmo jeito.)
+No SQL Editor do Supabase, rode os arquivos de `supabase/migrations/` em ordem (`0001_base.sql`, depois `0002_protecoes.sql`): cole o conteúdo e clique em Run. Cada fase nova traz arquivos novos nessa pasta, que se rodam do mesmo jeito.
 
 ## 3. Login por email e senha
 
