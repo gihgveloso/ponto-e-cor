@@ -29,6 +29,7 @@ export function FormLinha({ linha, iniciais, enviarFoto, fotoUrl, aviso, aoSalva
   const [espessura, setEspessura] = useState(ini.espessura ?? '');
   const [metragem, setMetragem] = useState(ini.metragem_m != null ? String(ini.metragem_m) : '');
   const [quantidade, setQuantidade] = useState(ini.quantidade ?? 1);
+  const [quantidadeOk, setQuantidadeOk] = useState(true);
   const [favorita, setFavorita] = useState(ini.favorita ?? false);
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -37,6 +38,7 @@ export function FormLinha({ linha, iniciais, enviarFoto, fotoUrl, aviso, aoSalva
     e.preventDefault();
     setErro(null);
     if (!nome.trim()) return setErro(T.linha.nomeObrigatorio);
+    if (!quantidadeOk) return;
     if (!hexValido(cor)) return setErro(T.linha.corInvalida);
     const m = metragem.trim() === '' ? null : lerQuantidade(metragem);
     if (metragem.trim() !== '' && m === null) return setErro(T.linha.metragemInvalida);
@@ -78,7 +80,7 @@ export function FormLinha({ linha, iniciais, enviarFoto, fotoUrl, aviso, aoSalva
       <Campo id="fibra" rotulo={T.linha.fibra} valor={fibra} aoMudar={setFibra} />
       <Campo id="espessura" rotulo={T.linha.espessura} valor={espessura} aoMudar={setEspessura} />
       <Campo id="metragem" rotulo={T.linha.metragem} valor={metragem} aoMudar={setMetragem} modo="decimal" />
-      <CampoQuantidade id="quantidade" valor={quantidade} aoMudar={setQuantidade} />
+      <CampoQuantidade id="quantidade" valor={quantidade} aoMudar={setQuantidade} aoValidar={setQuantidadeOk} />
       <label className="caixa">
         <input type="checkbox" checked={favorita} onChange={(e) => setFavorita(e.target.checked)} /> {T.linha.favorita}
       </label>

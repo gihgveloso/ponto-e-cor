@@ -49,6 +49,7 @@ function CartaoItem({ item, fotoUrl, pixels, enviarFoto, aoSalvar, aoDescartar }
   const [fibra, setFibra] = useState(item.fibra ?? '');
   const [metragem, setMetragem] = useState(item.metragemM != null ? String(item.metragemM) : '');
   const [quantidade, setQuantidade] = useState(1);
+  const [quantidadeOk, setQuantidadeOk] = useState(true);
   const [corBase, setCorBase] = useState(item.corBase);
   const [origem, setOrigem] = useState(item.origemCor);
   const [ajuste, setAjuste] = useState<Ajuste>(SEM_AJUSTE);
@@ -69,6 +70,7 @@ function CartaoItem({ item, fotoUrl, pixels, enviarFoto, aoSalvar, aoDescartar }
     setErro(null);
     if (!cor) return;
     if (!nome.trim()) return setErro(T.linha.nomeObrigatorio);
+    if (!quantidadeOk) return;
     const m = metragem.trim() === '' ? null : lerQuantidade(metragem);
     if (metragem.trim() !== '' && m === null) return setErro(T.linha.metragemInvalida);
     setSalvando(true);
@@ -126,7 +128,7 @@ function CartaoItem({ item, fotoUrl, pixels, enviarFoto, aoSalvar, aoDescartar }
       <CampoTexto id="codigo" rotulo={T.linha.codigo} valor={codigo} aoMudar={setCodigo} />
       <CampoTexto id="fibra" rotulo={T.linha.fibra} valor={fibra} aoMudar={setFibra} />
       <CampoTexto id="metragem" rotulo={T.linha.metragem} valor={metragem} aoMudar={setMetragem} />
-      <CampoQuantidade id="quantidade" valor={quantidade} aoMudar={setQuantidade} />
+      <CampoQuantidade id="quantidade" valor={quantidade} aoMudar={setQuantidade} aoValidar={setQuantidadeOk} />
 
       {erro && <p className="erro" role="alert">{erro}</p>}
       <div className="acoes">
