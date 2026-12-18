@@ -2,6 +2,7 @@ import { useRota } from './rotas';
 import { useSessao } from './auth/useSessao';
 import { Entrada } from './auth/Entrada';
 import { Conta } from './auth/Conta';
+import { NovaSenha } from './auth/NovaSenha';
 import { BarraAbas } from './ui/BarraAbas';
 import { AbaEmBreve } from './ui/AbaEmBreve';
 import { T } from './textos';
@@ -13,9 +14,10 @@ import { NovaLinhaFoto } from './foto/NovaLinhaFoto';
 
 export function App() {
   const rota = useRota();
-  const { usuario, carregando } = useSessao();
+  const { usuario, carregando, recuperando, terminarRecuperacao } = useSessao();
 
   if (carregando) return <p className="tela carregando">{T.geral.carregando}</p>;
+  if (usuario && recuperando) return <div className="app sem-abas"><NovaSenha aoTerminar={terminarRecuperacao} /></div>;
   if (!usuario) return <div className="app sem-abas"><Entrada /></div>;
 
   let tela: React.ReactNode;

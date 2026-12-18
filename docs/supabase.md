@@ -14,9 +14,7 @@ No SQL Editor do Supabase, rode os arquivos de `supabase/migrations/` em ordem (
 ## 3. Login por email e senha
 
 1. Authentication > Sign In / Providers > Email: deixe ligado e **desligue "Confirm email"**. Assim a conta já entra na hora.
-2. Authentication > Email Templates > Reset Password: troque o corpo por algo como
-   `Seu código para criar uma nova senha no Ponto e Cor é {{ .Token }}`.
-   O app pede esse código de 6 dígitos, sem link.
+2. Não precisa mexer nos templates de email. Na recuperação de senha, o email padrão do Supabase leva um link que abre o app na tela de nova senha. (Para editar os templates o Supabase exige um servidor de email próprio, o que não é necessário aqui.)
 
 ## 4. Login com Google
 

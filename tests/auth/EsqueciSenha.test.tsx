@@ -1,40 +1,58 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { T } from '../../src/textos';
 
 const auth = {
   resetPasswordForEmail: vi.fn().mockResolvedValue({ error: null }),
-  verifyOtp: vi.fn().mockResolvedValue({ error: null }),
   updateUser: vi.fn().mockResolvedValue({ error: null }),
 };
 vi.mock('../../src/supabase', () => ({ supabase: { auth } }));
 const { EsqueciSenha } = await import('../../src/auth/EsqueciSenha');
+const { NovaSenha } = await import('../../src/auth/NovaSenha');
+
+beforeEach(() => vi.clearAllMocks());
 
 describe('EsqueciSenha', () => {
-  it('envia o código, confere e troca a senha', async () => {
-    const aoTerminar = vi.fn();
-    render(<EsqueciSenha emailInicial="" aoTerminar={aoTerminar} aoVoltar={() => {}} />);
+  it('pede o link por email, voltando para o endereço do app', async () => {
+    render(<EsqueciSenha emailInicial="" aoVoltar={() => {}} />);
     await userEvent.type(screen.getByLabelText(T.auth.email), 'ana@exemplo.com');
-    await userEvent.click(screen.getByRole('button', { name: T.auth.enviarCodigo }));
-    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith('ana@exemplo.com');
-    await userEvent.type(await screen.findByLabelText(T.auth.codigo), '123456');
+    await userEvent.click(screen.getByRole('button', { name: T.auth.enviarLink }));
+    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith('ana@exemplo.com', { redirectTo: location.origin });
+    expect(await screen.findByText(T.auth.linkEnviado)).toBeInTheDocument();
+  });
+
+  it('email inválido mostra aviso e não envia', async () => {
+    render(<EsqueciSenha emailInicial="" aoVoltar={() => {}} />);
+    await userEvent.type(screen.getByLabelText(T.auth.email), 'ana');
+    await userEvent.click(screen.getByRole('button', { name: T.auth.enviarLink }));
+    expect(screen.getByText(T.auth.emailInvalido)).toBeInTheDocument();
+    expect(auth.resetPasswordForEmail).not.toHaveBeenCalled();
+  });
+
+  it('erro do servidor mostra mensagem genérica', async () => {
+    auth.resetPasswordForEmail.mockResolvedValueOnce({ error: { message: 'rate limit' } });
+    render(<EsqueciSenha emailInicial="ana@exemplo.com" aoVoltar={() => {}} />);
+    await userEvent.click(screen.getByRole('button', { name: T.auth.enviarLink }));
+    expect(await screen.findByText(T.geral.erroGenerico)).toBeInTheDocument();
+  });
+});
+
+describe('NovaSenha', () => {
+  it('troca a senha e avisa quando termina', async () => {
+    const aoTerminar = vi.fn();
+    render(<NovaSenha aoTerminar={aoTerminar} />);
     await userEvent.type(screen.getByLabelText(T.auth.novaSenha), 'novelo456');
     await userEvent.click(screen.getByRole('button', { name: T.auth.trocarSenha }));
-    expect(auth.verifyOtp).toHaveBeenCalledWith({ email: 'ana@exemplo.com', token: '123456', type: 'recovery' });
     expect(auth.updateUser).toHaveBeenCalledWith({ password: 'novelo456' });
     expect(aoTerminar).toHaveBeenCalled();
   });
 
-  it('código errado mostra aviso e não troca a senha', async () => {
-    auth.verifyOtp.mockResolvedValueOnce({ error: { message: 'Token has expired or is invalid' } });
-    auth.updateUser.mockClear();
-    render(<EsqueciSenha emailInicial="ana@exemplo.com" aoTerminar={() => {}} aoVoltar={() => {}} />);
-    await userEvent.click(screen.getByRole('button', { name: T.auth.enviarCodigo }));
-    await userEvent.type(await screen.findByLabelText(T.auth.codigo), '000000');
-    await userEvent.type(screen.getByLabelText(T.auth.novaSenha), 'novelo456');
+  it('senha curta não troca', async () => {
+    render(<NovaSenha aoTerminar={() => {}} />);
+    await userEvent.type(screen.getByLabelText(T.auth.novaSenha), '123');
     await userEvent.click(screen.getByRole('button', { name: T.auth.trocarSenha }));
-    expect(await screen.findByText(T.auth.codigoInvalido)).toBeInTheDocument();
+    expect(screen.getByText(T.auth.senhaCurta)).toBeInTheDocument();
     expect(auth.updateUser).not.toHaveBeenCalled();
   });
 });

@@ -18,7 +18,7 @@ export function Entrada() {
   if (modo === 'esqueci')
     return (
       <section className="tela entrada">
-        <EsqueciSenha emailInicial={email} aoTerminar={() => setModo('entrar')} aoVoltar={() => setModo('entrar')} />
+        <EsqueciSenha emailInicial={email} aoVoltar={() => setModo('entrar')} />
       </section>
     );
 
