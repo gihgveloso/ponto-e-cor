@@ -92,8 +92,6 @@ export const T = {
     dica: 'Fotografe o novelo com o rótulo virado para a câmera, de preferência com luz natural.',
     tirar: 'Tirar foto',
     galeria: 'Escolher da galeria',
-    avisoIa: 'Para ler o rótulo, a foto é enviada a um serviço de inteligência artificial (Gemini, do Google). Ela é usada só para essa leitura. A cor do novelo é calculada aqui no seu celular.',
-    avisoEntendi: 'Entendi, pode ler',
     lendo: 'Lendo o rótulo…',
     conferir: 'Confira a linha',
     conferirDica: 'Corrija o que estiver errado antes de salvar. A cor pode ser ajustada.',

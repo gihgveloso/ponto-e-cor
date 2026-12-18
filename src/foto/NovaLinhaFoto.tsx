@@ -10,11 +10,9 @@ import { lerRotulo } from './leitura';
 import { buscarNoCatalogo } from './catalogo';
 import { Conferencia, type ItemConferencia } from './Conferencia';
 
-const CHAVE_AVISO = 'ponto-e-cor:aviso-ia';
 
 type Etapa =
   | { tipo: 'escolher'; erro?: string }
-  | { tipo: 'aviso'; arquivo: File }
   | { tipo: 'lendo' }
   | { tipo: 'conferir'; itens: ItemConferencia[] }
   | { tipo: 'manual'; aviso: string };
@@ -28,7 +26,6 @@ export function NovaLinhaFoto({ usuarioId }: { usuarioId: string }) {
     const arquivo = e.target.files?.[0];
     e.target.value = '';
     if (!arquivo) return;
-    if (localStorage.getItem(CHAVE_AVISO) !== 'aceito') return setEtapa({ tipo: 'aviso', arquivo });
     processar(arquivo);
   }
 
@@ -61,17 +58,6 @@ export function NovaLinhaFoto({ usuarioId }: { usuarioId: string }) {
   const enviar = () => enviarFoto(usuarioId, foto!.blob);
 
   switch (etapa.tipo) {
-    case 'aviso':
-      return (
-        <section className="tela aviso-ia">
-          <h1>{T.foto.titulo}</h1>
-          <p className="aviso">{T.foto.avisoIa}</p>
-          <div className="acoes">
-            <Botao variante="secundario" onClick={() => setEtapa({ tipo: 'escolher' })}>{T.geral.cancelar}</Botao>
-            <Botao onClick={() => { localStorage.setItem(CHAVE_AVISO, 'aceito'); processar(etapa.arquivo); }}>{T.foto.avisoEntendi}</Botao>
-          </div>
-        </section>
-      );
     case 'lendo':
       return (
         <section className="tela lendo" aria-live="polite">

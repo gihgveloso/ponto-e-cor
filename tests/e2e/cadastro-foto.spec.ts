@@ -21,7 +21,6 @@ async function simular(page: Page) {
     localStorage.setItem('sb-teste-auth-token', JSON.stringify({
       access_token: 'token-teste', refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: agora + 3600, user: u,
     }));
-    localStorage.setItem('ponto-e-cor:aviso-ia', 'aceito');
   }, USUARIO);
   await page.route('https://teste.supabase.co/rest/v1/linhas**', async (rota) => {
     const r = rota.request();

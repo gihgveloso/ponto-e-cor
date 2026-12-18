@@ -26,22 +26,10 @@ async function fotografar() {
 beforeEach(() => {
   vi.clearAllMocks();
   buscarNoCatalogo.mockResolvedValue(null);
-  localStorage.setItem('ponto-e-cor:aviso-ia', 'aceito');
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() }));
 });
 
 describe('NovaLinhaFoto', () => {
-  it('antes do primeiro envio mostra o aviso da IA', async () => {
-    localStorage.removeItem('ponto-e-cor:aviso-ia');
-    lerRotulo.mockResolvedValue({ ok: true, itens: [] });
-    await fotografar();
-    expect(screen.getByText(T.foto.avisoIa)).toBeInTheDocument();
-    expect(lerRotulo).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole('button', { name: T.foto.avisoEntendi }));
-    expect(lerRotulo).toHaveBeenCalled();
-    expect(localStorage.getItem('ponto-e-cor:aviso-ia')).toBe('aceito');
-  });
-
   it('cor sai dos pixels dentro da caixa do novelo', async () => {
     lerRotulo.mockResolvedValue({ ok: true, itens: [{ marca: 'Círculo', nomeCor: 'Folha', codigo: '8001', fibra: null, metragemM: null, caixaNovelo: caixa }] });
     await fotografar();
