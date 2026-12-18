@@ -19,7 +19,7 @@ No SQL Editor do Supabase, rode os arquivos de `supabase/migrations/` em ordem (
 ## 4. Login com Google
 
 1. No Google Cloud Console, crie um projeto `ponto-e-cor`.
-2. Em Google Auth Platform > Branding: nome do app "Ponto e Cor" e seu email de suporte. Não envie logo (logo exige verificação).
+2. Em Google Auth Platform > Branding: nome do app "Ponto e Cor", seu email de suporte, a **página inicial** (`https://ponto-e-cor.vercel.app`) e a **política de privacidade** (`https://ponto-e-cor.vercel.app/privacidade.html`, página que vem no app; troque `CONTATO_AQUI` nela pelo seu email de contato). Não envie logo (logo exige verificação).
 3. Em Audience: tipo External, e clique em **Publish app** para ficar "In production". Com só os escopos básicos, o Google não pede revisão.
 4. Em Data Access: deixe só `openid`, `.../auth/userinfo.email` e `.../auth/userinfo.profile`.
 5. Em Clients: crie um cliente "Web application" com o redirecionamento autorizado
