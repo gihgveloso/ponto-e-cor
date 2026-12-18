@@ -113,3 +113,26 @@ describe('exclusão da conta', () => {
     expect((await db.query('select criada_por from catalogo_cores')).rows).toEqual([{ criada_por: null }]);
   });
 });
+
+describe('proteções do catálogo', () => {
+  it('a chave é calculada no banco, a partir de marca e código', async () => {
+    await como(db, A, `insert into catalogo_cores (chave, marca, codigo, cor_hex) values ('qualquer|coisa', 'Círculo', '08001', '#6ca24a')`);
+    expect((await db.query('select chave from catalogo_cores')).rows).toEqual([{ chave: 'circulo|8001' }]);
+  });
+
+  it('textos longos são recusados', async () => {
+    await expect(como(db, A, `insert into catalogo_cores (chave, marca, codigo, nome_cor, cor_hex) values ('x', 'm', '1', repeat('a', 500), '#000000')`)).rejects.toThrow();
+    await expect(como(db, A, `insert into catalogo_cores (chave, marca, codigo, cor_hex) values ('x', repeat('m', 200), '1', '#000000')`)).rejects.toThrow();
+  });
+
+  it('cada conta registra no máximo 50 cores por dia', async () => {
+    for (let i = 0; i < 50; i++) await como(db, A, `insert into catalogo_cores (chave, marca, codigo, cor_hex) values ('x', 'm', '${i}', '#000000')`);
+    await expect(como(db, A, `insert into catalogo_cores (chave, marca, codigo, cor_hex) values ('x', 'm', '999', '#000000')`)).rejects.toThrow();
+    await como(db, B, `insert into catalogo_cores (chave, marca, codigo, cor_hex) values ('x', 'm', '999', '#000000')`);
+  });
+
+  it('o bucket de fotos aceita só JPEG de até 5 MB', async () => {
+    expect((await db.query(`select file_size_limit, allowed_mime_types from storage.buckets where id = 'fotos'`)).rows)
+      .toEqual([{ file_size_limit: 5242880, allowed_mime_types: ['image/jpeg'] }]);
+  });
+});

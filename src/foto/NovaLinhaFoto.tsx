@@ -49,7 +49,7 @@ export function NovaLinhaFoto({ usuarioId }: { usuarioId: string }) {
     const lido = leitura.itens[0] ?? { marca: null, nomeCor: null, codigo: null, fibra: null, metragemM: null, caixaNovelo: null };
     const doCatalogo = await buscarNoCatalogo(lido.marca, lido.codigo);
     const item: ItemConferencia = {
-      marca: lido.marca, nomeCor: lido.nomeCor ?? doCatalogo?.nome_cor ?? null, codigo: lido.codigo, fibra: lido.fibra,
+      marca: lido.marca, nomeCor: lido.nomeCor ?? doCatalogo?.nome_cor?.slice(0, 120) ?? null, codigo: lido.codigo, fibra: lido.fibra,
       metragemM: lido.metragemM, caixa: lido.caixaNovelo,
       corBase: doCatalogo?.cor_hex ?? (lido.caixaNovelo ? corDominante(reduzida.pixels, lido.caixaNovelo) : null),
       origemCor: doCatalogo ? 'catalogo' : lido.caixaNovelo ? 'foto' : null,
