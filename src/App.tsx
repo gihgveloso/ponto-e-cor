@@ -5,6 +5,10 @@ import { Conta } from './auth/Conta';
 import { BarraAbas } from './ui/BarraAbas';
 import { AbaEmBreve } from './ui/AbaEmBreve';
 import { T } from './textos';
+import { irPara } from './rotas';
+import { Cesta } from './cesta/Cesta';
+import { DetalheLinha } from './cesta/DetalheLinha';
+import { FormLinha } from './cesta/FormLinha';
 
 export function App() {
   const rota = useRota();
@@ -24,8 +28,14 @@ export function App() {
     case 'conta':
       tela = <Conta usuario={usuario} />;
       break;
+    case 'linha':
+      tela = <DetalheLinha id={rota.id} />;
+      break;
+    case 'nova-linha':
+      tela = <FormLinha aoSalvar={() => irPara({ tela: 'cesta' })} aoCancelar={() => irPara({ tela: 'cesta' })} />;
+      break;
     default:
-      tela = <section className="tela"><h1>{T.abas.cesta}</h1></section>;
+      tela = <Cesta />;
   }
   return (
     <div className="app">
